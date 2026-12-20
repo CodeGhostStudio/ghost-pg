@@ -2,6 +2,12 @@
 
 Ghost PG is a mobile-first code playground for experimenting with HTML, CSS, JavaScript, and Python directly in your browser. It combines a live web preview and JavaScript console with a Python WebAssembly runtime, all in a single static page.
 
+## Live preview
+
+**URL:** <https://codeghoststudio.github.io/ghost-pg/>
+
+To publish this repository's preview, enable GitHub Pages once: open **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/ (root)`, and save. GitHub will publish the URL above after the first deployment completes.
+
 ## Features
 
 - **HTML, CSS, and JavaScript editors** with syntax highlighting, line numbers, and automatic local saving.
@@ -34,11 +40,10 @@ Then visit <http://localhost:8000>.
 
 ### Use GitHub Pages
 
-1. Fork this repository.
-2. In your fork, open **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
+1. Open **Settings → Pages** in your repository (or fork).
+2. Under **Build and deployment**, choose **Deploy from a branch**.
 4. Select the `main` branch and `/ (root)`, then save.
-5. Open the published Pages URL when deployment finishes.
+5. Open the published Pages URL when deployment finishes. For this repository, the URL is <https://codeghoststudio.github.io/ghost-pg/>.
 
 The page is static and can also be hosted by any static web host. No build command is needed.
 
