@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141218" id="theme-color">
+  <meta name="description" content="A mobile-friendly browser playground for HTML, CSS, JavaScript, and Python.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ghost PG">
+  <title>Ghost PG — Code Playground</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23211f26'/%3E%3Cpath d='M32 10c-12 0-22 10-22 22v20l8-5 7 5 7-5 7 5 7-5 8 5V32c0-12-10-22-22-22z' fill='%23d0bcff'/%3E%3Ccircle cx='24' cy='30' r='3' fill='%23141218'/%3E%3Ccircle cx='40' cy='30' r='3' fill='%23141218'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/eclipse.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --surface: #141218;
+      --surface-1: #211f26;
+      --surface-2: #2b2930;
+      --surface-3: #36343b;
+      --primary: #d0bcff;
+      --primary-container: #4f378b;
+      --on-primary-container: #eaddff;
+      --text: #e6e0e9;
+      --muted: #cac4d0;
+      --outline: #49454f;
+      --active: #4a4458;
+      --console: #0e0d11;
+    }
+    html:not(.dark) {
+      color-scheme: light;
+      --surface: #fef7ff;
+      --surface-1: #f3edf7;
+      --surface-2: #ece6f0;
+      --surface-3: #e6e0e9;
+      --primary: #6750a4;
+      --primary-container: #eaddff;
+      --on-primary-container: #21005d;
+      --text: #1d1b20;
+      --muted: #49454f;
+      --outline: #cac4d0;
+      --active: #e8def8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; height: 100dvh; margin: 0; overflow: hidden; overscroll-behavior: none; }
+    body { display: flex; flex-direction: column; background: var(--surface); color: var(--text); font-family: Roboto, system-ui, sans-serif; }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .65; }
+    .topbar { height: 64px; flex: 0 0 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; background: var(--surface-1); border-bottom: 1px solid color-mix(in srgb, var(--outline) 45%, transparent); z-index: 3; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 14px; background: var(--primary-container); color: var(--primary); }
+    html:not(.dark) .logo { color: var(--on-primary-container); }
+    .logo svg { width: 25px; height: 25px; }
+    .brand-name { margin: 0; font-size: 19px; line-height: 1.2; font-weight: 500; letter-spacing: -.3px; }
+    .runtime { display: flex; align-items: center; gap: 6px; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .runtime-dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; }
+    .runtime-dot.ready { background: #34d399; }
+    .runtime-dot.failed { background: #fb7185; }
+    .tools { display: flex; align-items: center; gap: 3px; }
+    .icon-button, .auto-button { border: 0; background: transparent; border-radius: 999px; transition: background .15s, transform .15s; }
+    .icon-button { display: grid; width: 38px; height: 38px; place-items: center; }
+    .icon-button:hover, .auto-button:hover { background: color-mix(in srgb, var(--text) 9%, transparent); }
+    .icon-button:active, .auto-button:active, .run-button:active { transform: scale(.96); }
+    .icon-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .auto-button { display: flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid color-mix(in srgb, var(--outline) 60%, transparent); color: var(--muted); font-size: 11px; }
+    .auto-dot { width: 7px; height: 7px; border-radius: 50%; background: #9ca3af; }
+    .auto-button[aria-pressed="true"] .auto-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+    main { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: var(--surface); }
+    .workspace { position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0; }
+    .workspace[hidden], [hidden] { display: none !important; }
+    .editor-head { display: flex; height: 39px; flex: 0 0 39px; align-items: center; justify-content: space-between; padding: 0 14px; background: var(--surface-2); border-bottom: 1px solid color-mix(in srgb, var(--outline) 35%, transparent); color: var(--muted); font-size: 12px; }
+    .clear-editor { border: 0; border-radius: 999px; padding: 5px 10px; background: transparent; color: inherit; font-size: 11px; }
+    .clear-editor:hover { color: #fb7185; background: color-mix(in srgb, var(--text) 8%, transparent); }
+    .editor-wrap { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+    .editor-wrap textarea { display: block; width: 100%; height: 100%; resize: none; padding: 14px; border: 0; outline: 0; background: var(--surface); color: var(--text); font: 13px/1.6 "DM Mono", monospace; }
+    .CodeMirror { width: 100%; height: 100% !important; font: 13px/1.6 "DM Mono", monospace; }
+    .cm-s-material-darker.CodeMirror, .cm-s-material-darker .CodeMirror-gutters { background: var(--surface) !important; }
+    .cm-s-eclipse.CodeMirror, .cm-s-eclipse .CodeMirror-gutters { background: var(--surface) !important; }
+    .CodeMirror-gutters { border-right: 1px solid color-mix(in srgb, var(--outline) 45%, transparent) !important; }
+    .package-bar { display: flex; gap: 8px; padding: 9px 12px; background: var(--surface-1); border-bottom: 1px solid color-mix(in srgb, var(--outline) 35%, transparent); }
+    .package-bar input { min-width: 0; flex: 1; padding: 8px 12px; border: 1px solid var(--outline); border-radius: 999px; outline: none; background: var(--surface-2); color: var(--text); font-size: 12px; }
+    .package-bar input:focus { border-color: var(--primary); }
+    .pill-button { border: 0; border-radius: 999px; padding: 8px 14px; background: var(--primary-container); color: var(--on-primary-container); font-size: 12px; font-weight: 500; }
+    .output-tabs { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px; background: var(--surface-1); border-bottom: 1px solid color-mix(in srgb, var(--outline) 35%, transparent); }
+    .segmented { display: flex; width: min(100%, 390px); padding: 4px; border-radius: 999px; background: var(--surface-2); }
+    .segment { flex: 1; padding: 8px 5px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 12px; }
+    .segment.active { background: var(--primary-container); color: var(--on-primary-container); box-shadow: 0 1px 3px #0002; }
+    .clear-console { border: 0; border-radius: 999px; padding: 8px 12px; background: var(--surface-2); font-size: 11px; }
+    .output-pane { flex: 1 1 auto; min-height: 0; overflow: auto; }
+    #preview-frame { display: block; width: 100%; height: 100%; border: 0; background: white; }
+    .console { padding: 15px; background: var(--console); color: #e6e0e9; font: 12px/1.65 "DM Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .console-title { color: #7dd3fc; }
+    .console-hint { color: #9ca3af; }
+    .console-line { display: block; }
+    .log-log { color: #a7f3d0; }
+    .log-info { color: #7dd3fc; }
+    .log-warn { color: #fcd34d; }
+    .log-error { color: #fb7185; }
+    .log-python { color: #c4b5fd; }
+    .bottom-nav { height: 80px; flex: 0 0 80px; display: flex; align-items: center; justify-content: space-around; padding: 0 4px env(safe-area-inset-bottom); background: var(--surface-1); border-top: 1px solid color-mix(in srgb, var(--outline) 35%, transparent); z-index: 3; }
+    .nav-item { display: flex; height: 100%; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: transparent; color: var(--text); }
+    .nav-pill { display: grid; width: 58px; height: 32px; place-items: center; border-radius: 999px; color: var(--muted); transition: background .2s, color .2s; }
+    .nav-item.active .nav-pill { background: var(--active); color: var(--text); }
+    .nav-item svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-label { font-size: 11px; letter-spacing: .2px; }
+    .nav-item.active .nav-label { font-weight: 700; }
+    .run-button { position: fixed; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 5; display: flex; min-height: 54px; align-items: center; gap: 8px; padding: 0 19px; border: 0; border-radius: 17px; background: var(--primary-container); color: var(--on-primary-container); box-shadow: 0 5px 18px #0005; font-weight: 500; transition: transform .15s; }
+    .run-button svg { width: 21px; height: 21px; fill: currentColor; }
+    .toast { position: fixed; z-index: 10; bottom: calc(99px + env(safe-area-inset-bottom)); left: 50%; max-width: calc(100vw - 32px); padding: 11px 15px; transform: translate(-50%, 10px); border-radius: 12px; background: #322f35; color: #f5eff7; box-shadow: 0 6px 24px #0005; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+    .toast.visible { transform: translate(-50%, 0); opacity: 1; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 560px) {
+      .topbar { padding: 0 9px; gap: 5px; }
+      .tools { gap: 0; }
+      .icon-button { width: 34px; height: 36px; }
+      .auto-button { margin-right: 1px; padding: 7px 8px; }
+      .run-button { right: 14px; }
+    }
+    @media (max-width: 380px) {
+      .brand-name { font-size: 17px; }
+      .runtime { max-width: 112px; }
+      .tools .icon-button:nth-of-type(3) { display: none; }
+      .nav-pill { width: 48px; }
+      .nav-label { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.58 2 4 5.58 4 10v10.5c0 .83.95 1.3 1.6.8l2.4-1.8 2.4 1.8c.36.27.84.27 1.2 0l2.4-1.8 2.4 1.8c.65.5 1.6.03 1.6-.8V10c0-4.42-3.58-8-8-8zm-2.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+      </div>
+      <div style="min-width:0">
+        <h1 class="brand-name">Ghost PG</h1>
+        <div class="runtime"><span id="python-dot" class="runtime-dot"></span><span id="python-status">Loading Python…</span></div>
+      </div>
+    </div>
+    <div class="tools" aria-label="Workspace actions">
+      <button id="auto-run" class="auto-button" type="button" aria-pressed="false" title="Toggle live preview"><span class="auto-dot"></span><span>Auto</span></button>
+      <button id="share" class="icon-button" type="button" title="Copy share link" aria-label="Copy share link"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2m-6.8 9 6.8 4.1"/></svg></button>
+      <button id="reset" class="icon-button" type="button" title="Reset workspace" aria-label="Reset workspace"><svg viewBox="0 0 24 24"><path d="M4 4v5h5M20 20v-5h-5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 3M4 15l2 3a7 7 0 0 0 12.4-3"/></svg></button>
+      <button id="import-button" class="icon-button" type="button" title="Import a file" aria-label="Import a file"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></button>
+      <input id="import-file" class="sr-only" type="file" accept=".html,.htm,.txt,.py,.css,.js">
+      <button id="export" class="icon-button" type="button" title="Export current project" aria-label="Export current project"><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0 5-5m-5 5-5-5M4 17v3h16v-3"/></svg></button>
+      <button id="theme" class="icon-button" type="button" title="Toggle light and dark theme" aria-label="Toggle theme"><svg id="theme-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="workspace" id="view-html" aria-label="HTML editor">
+      <div class="editor-head"><span>index.html</span><button class="clear-editor" data-clear="html" type="button">Clear</button></div>
+      <div class="editor-wrap"><textarea id="editor-html" aria-label="HTML source"></textarea></div>
+    </section>
+    <section class="workspace" id="view-css" aria-label="CSS editor" hidden>
+      <div class="editor-head"><span>styles.css</span><button class="clear-editor" data-clear="css" type="button">Clear</button></div>
+      <div class="editor-wrap"><textarea id="editor-css" aria-label="CSS source"></textarea></div>
+    </section>
+    <section class="workspace" id="view-js" aria-label="JavaScript editor" hidden>
+      <div class="editor-head"><span>script.js</span><button class="clear-editor" data-clear="js" type="button">Clear</button></div>
+      <div class="editor-wrap"><textarea id="editor-js" aria-label="JavaScript source"></textarea></div>
+    </section>
+    <section class="workspace" id="view-python" aria-label="Python editor" hidden>
+      <div class="editor-head"><span>main.py · Pyodide WebAssembly</span><button class="clear-editor" data-clear="python" type="button">Clear</button></div>
+      <form class="package-bar" id="package-form">
+        <input id="package-name" type="text" autocomplete="off" placeholder="Install a package (e.g. numpy)" aria-label="Python package name">
+        <button id="install-package" class="pill-button" type="submit">Install</button>
+      </form>
+      <div class="editor-wrap"><textarea id="editor-python" aria-label="Python source"></textarea></div>
+    </section>
+    <section class="workspace" id="view-output" aria-label="Output" hidden>
+      <div class="output-tabs">
+        <div class="segmented" role="tablist" aria-label="Output type">
+          <button class="segment active" id="tab-web" type="button" role="tab" aria-selected="true">Web</button>
+          <button class="segment" id="tab-js" type="button" role="tab" aria-selected="false">JS Console</button>
+          <button class="segment" id="tab-python" type="button" role="tab" aria-selected="false">Python</button>
+        </div>
+        <button id="clear-console" class="clear-console" type="button" hidden>Clear</button>
+      </div>
+      <div id="output-web" class="output-pane"><iframe id="preview" title="Live web preview" sandbox="allow-scripts allow-forms allow-modals"></iframe></div>
+      <div id="output-js" class="output-pane console" role="log" aria-live="polite" hidden><span class="console-title">Ghost PG · JavaScript Console</span><span class="console-hint">console.log(), warnings, errors, and runtime exceptions appear here.</span></div>
+      <div id="output-python" class="output-pane console" role="log" aria-live="polite" hidden><span class="console-title" style="color:#c4b5fd">Ghost PG · Python Terminal</span><span class="console-hint">Run your Python script to see its output here.</span></div>
+    </section>
+    <button id="run" class="run-button" type="button"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span id="run-label">Run</span></button>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Editor navigation">
+    <button class="nav-item active" type="button" data-view="html" aria-current="page"><span class="nav-pill"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-13-2 18"/></svg></span><span class="nav-label">HTML</span></button>
+    <button class="nav-item" type="button" data-view="css"><span class="nav-pill"><svg viewBox="0 0 24 24"><path d="m12 3 8 4v10l-8 4-8-4V7l8-4zm0 0v18m8-14-8 4-8-4"/></svg></span><span class="nav-label">CSS</span></button>
+    <button class="nav-item" type="button" data-view="js"><span class="nav-pill"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-7z"/></svg></span><span class="nav-label">JS</span></button>
+    <button class="nav-item" type="button" data-view="python"><span class="nav-pill"><svg viewBox="0 0 24 24"><path d="M8 9 4 12l4 3m8-6 4 3-4 3m-3-7-2 8"/></svg></span><span class="nav-label">Python</span></button>
+    <button class="nav-item" type="button" data-view="output"><span class="nav-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg></span><span class="nav-label">Output</span></button>
+  </nav>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_PREFIX = "ghost-pg-";
+      const DEFAULTS = { html: "", css: "", js: "", python: "" };
+      const EDITOR_MODES = { html: "htmlmixed", css: "css", js: "javascript", python: "python" };
+      const editors = {};
+      let activeView = "html";
+      let outputMode = "web";
+      let autoRun = false;
+      let autoRunTimer;
+      let toastTimer;
+      let pyodide = null;
+      let pyodideReady = false;
+
+      const byId = (id) => document.getElementById(id);
+      const preview = byId("preview");
+      const jsLog = byId("output-js");
+      const pythonLog = byId("output-python");
+
+      function showToast(message) {
+        const toast = byId("toast");
+        toast.textContent = message;
+        toast.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("visible"), 2500);
+      }
+
+      function appendLog(container, message, kind = "") {
+        const line = document.createElement("span");
+        line.className = `console-line ${kind ? `log-${kind}` : ""}`;
+        line.textContent = message;
+        container.append(line);
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function clearLog(container, title, hint, titleColor = "") {
+        container.replaceChildren();
+        const heading = document.createElement("span");
+        heading.className = "console-title";
+        heading.textContent = title;
+        if (titleColor) heading.style.color = titleColor;
+        const note = document.createElement("span");
+        note.className = "console-hint";
+        note.textContent = hint;
+        container.append(heading, note);
+      }
+
+      function stringify(value) {
+        if (typeof value === "string") return value;
+        if (value instanceof Error) return value.stack || value.message;
+        try {
+          const json = JSON.stringify(value, null, 2);
+          return json === undefined ? String(value) : json;
+        } catch {
+          return String(value);
+        }
+      }
+
+      function initEditors() {
+        const theme = document.documentElement.classList.contains("dark") ? "material-darker" : "eclipse";
+        for (const [name, mode] of Object.entries(EDITOR_MODES)) {
+          const textarea = byId(`editor-${name}`);
+          const editor = window.CodeMirror
+            ? CodeMirror.fromTextArea(textarea, {
+                mode,
+                theme,
+                lineNumbers: true,
+                lineWrapping: true,
+                autoCloseBrackets: true,
+                autoCloseTags: name === "html",
+                indentUnit: name === "python" ? 4 : 2,
+                tabSize: name === "python" ? 4 : 2
+              })
+            : {
+                getValue: () => textarea.value,
+                setValue: value => {
+                  textarea.value = value;
+                  textarea.dispatchEvent(new Event("input", { bubbles: true }));
+                },
+                on: (event, handler) => {
+                  if (event === "change") textarea.addEventListener("input", handler);
+                },
+                focus: () => textarea.focus(),
+                refresh: () => {},
+                setOption: () => {}
+              };
+          editor.setValue(localStorage.getItem(STORAGE_PREFIX + name) ?? DEFAULTS[name]);
+          editor.on("change", () => {
+            localStorage.setItem(STORAGE_PREFIX + name, editor.getValue());
+            if (autoRun && name !== "python") {
+              clearTimeout(autoRunTimer);
+              autoRunTimer = setTimeout(runWebPreview, 450);
+            }
+          });
+          editors[name] = editor;
+        }
+      }
+
+      function escapeRawText(value, tag) {
+        return value.replace(new RegExp(`</${tag}`, "gi"), `<\\/${tag}`);
+      }
+
+      function runWebPreview() {
+        const css = escapeRawText(editors.css.getValue(), "style");
+        const js = escapeRawText(editors.js.getValue(), "script");
+        const source = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://cdn.tailwindcss.com"><\/script>
+<style>${css}</style>
+<script>
+(() => {
+  const report = (level, args) => {
+    let text;
+    try { text = args.map(value => {
+      if (value instanceof Error) return value.stack || value.message;
+      if (typeof value === "string") return value;
+      try { return JSON.stringify(value, null, 2) ?? String(value); } catch { return String(value); }
+    }).join(" "); } catch { text = "Unable to format console output"; }
+    parent.postMessage({ source: "ghost-pg-console", level, text }, "*");
+  };
+  for (const level of ["log", "info", "warn", "error"]) {
+    const original = console[level].bind(console);
+    console[level] = (...args) => { report(level, args); original(...args); };
+  }
+  addEventListener("error", event => report("error", [event.message + (event.lineno ? " (line " + event.lineno + ")" : "")]));
+  addEventListener("unhandledrejection", event => report("error", [event.reason]));
+})();
+<\/script></head><body style="margin:0">${editors.html.getValue()}<script>${js}<\/script></body></html>`;
+        preview.srcdoc = source;
+      }
+
+      function switchView(view) {
+        activeView = view;
+        document.querySelectorAll(".workspace").forEach(section => {
+          section.hidden = section.id !== `view-${view}`;
+        });
+        document.querySelectorAll(".nav-item").forEach(button => {
+          const selected = button.dataset.view === view;
+          button.classList.toggle("active", selected);
+          if (selected) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        });
+        if (editors[view]) setTimeout(() => editors[view].refresh(), 20);
+        updateRunLabel();
+      }
+
+      function updateRunLabel() {
+        byId("run-label").textContent = activeView === "python" || (activeView === "output" && outputMode === "python")
+          ? "Run Python"
+          : activeView === "output" ? "Reload" : "Run";
+      }
+
+      function switchOutput(mode) {
+        outputMode = mode;
+        const panes = { web: "output-web", js: "output-js", python: "output-python" };
+        for (const [name, id] of Object.entries(panes)) {
+          byId(id).hidden = name !== mode;
+          const tab = byId(`tab-${name}`);
+          tab.classList.toggle("active", name === mode);
+          tab.setAttribute("aria-selected", String(name === mode));
+        }
+        byId("clear-console").hidden = mode === "web";
+        updateRunLabel();
+      }
+
+      async function initPython() {
+        try {
+          pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.25.1/full/" });
+          pyodideReady = true;
+          byId("python-dot").className = "runtime-dot ready";
+          byId("python-status").textContent = "Python ready";
+          showToast("Python runtime is ready");
+        } catch (error) {
+          byId("python-dot").className = "runtime-dot failed";
+          byId("python-status").textContent = "Python failed to load";
+          appendLog(pythonLog, `Could not load Pyodide: ${error.message}`, "error");
+        }
+      }
+
+      async function runPython() {
+        if (!pyodideReady) {
+          showToast("Python is still loading");
+          return;
+        }
+        switchView("output");
+        switchOutput("python");
+        appendLog(pythonLog, `\n>>> Run (${new Date().toLocaleTimeString()})`, "python");
+        pyodide.setStdout({ batched: text => appendLog(pythonLog, text, "log") });
+        pyodide.setStderr({ batched: text => appendLog(pythonLog, text, "error") });
+        try {
+          const result = await pyodide.runPythonAsync(editors.python.getValue());
+          if (result !== undefined && result !== null) appendLog(pythonLog, `=> ${stringify(result)}`, "warn");
+        } catch (error) {
+          appendLog(pythonLog, error.toString(), "error");
+        }
+      }
+
+      async function installPackage(event) {
+        event.preventDefault();
+        const input = byId("package-name");
+        const packageName = input.value.trim();
+        if (!packageName) return;
+        if (!pyodideReady) {
+          showToast("Python is still loading");
+          return;
+        }
+        const button = byId("install-package");
+        button.disabled = true;
+        button.textContent = "Installing…";
+        switchView("output");
+        switchOutput("python");
+        appendLog(pythonLog, `>>> Installing ${packageName}`, "python");
+        try {
+          await pyodide.loadPackage("micropip");
+          pyodide.globals.set("_ghost_package_name", packageName);
+          await pyodide.runPythonAsync("import micropip\\nawait micropip.install(_ghost_package_name)");
+          appendLog(pythonLog, `Installed ${packageName}`, "log");
+          input.value = "";
+          showToast(`Installed ${packageName}`);
+        } catch (error) {
+          appendLog(pythonLog, `Install failed: ${error.message}`, "error");
+          showToast("Package installation failed");
+        } finally {
+          button.disabled = false;
+          button.textContent = "Install";
+        }
+      }
+
+      function resetWorkspace() {
+        for (const [name, editor] of Object.entries(editors)) {
+          editor.setValue("");
+          localStorage.removeItem(STORAGE_PREFIX + name);
+        }
+        clearLog(jsLog, "Ghost PG · JavaScript Console", "console.log(), warnings, errors, and runtime exceptions appear here.");
+        clearLog(pythonLog, "Ghost PG · Python Terminal", "Run your Python script to see its output here.", "#c4b5fd");
+        runWebPreview();
+        showToast("Workspace reset");
+      }
+
+      function toBase64Url(value) {
+        const bytes = new TextEncoder().encode(value);
+        let binary = "";
+        bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+        return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+      }
+
+      function fromBase64Url(value) {
+        const base64 = value.replaceAll("-", "+").replaceAll("_", "/");
+        const binary = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
+        const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+        return new TextDecoder().decode(bytes);
+      }
+
+      async function shareProject() {
+        try {
+          const payload = Object.fromEntries(Object.keys(DEFAULTS).map(key => [key, editors[key].getValue()]));
+          const url = new URL(location.href);
+          url.hash = `share=${toBase64Url(JSON.stringify(payload))}`;
+          if (url.href.length > 500_000) {
+            showToast("Project is too large to share in a link");
+            return;
+          }
+          if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url.href);
+          else {
+            const field = document.createElement("textarea");
+            field.value = url.href;
+            field.style.position = "fixed";
+            field.style.opacity = "0";
+            document.body.append(field);
+            field.select();
+            const copied = document.execCommand("copy");
+            field.remove();
+            if (!copied) throw new Error("Clipboard access was denied");
+          }
+          history.replaceState(null, "", url);
+          showToast("Share link copied");
+        } catch (error) {
+          console.error(error);
+          showToast("Could not copy the share link");
+        }
+      }
+
+      function loadShareLink() {
+        const match = location.hash.match(/^#share=(.+)$/);
+        if (!match) return;
+        try {
+          if (match[1].length > 500_000) throw new Error("Share link is too large");
+          const payload = JSON.parse(fromBase64Url(match[1]));
+          for (const name of Object.keys(DEFAULTS)) {
+            if (typeof payload[name] === "string") editors[name].setValue(payload[name]);
+          }
+          showToast("Shared project loaded");
+        } catch (error) {
+          showToast("This share link is invalid");
+          console.error(error);
+        }
+      }
+
+      function exportProject() {
+        const pythonOnly = activeView === "python" || (activeView === "output" && outputMode === "python");
+        let content;
+        let filename;
+        if (pythonOnly) {
+          content = editors.python.getValue();
+          filename = "main.py";
+        } else {
+          const css = escapeRawText(editors.css.getValue(), "style");
+          const js = escapeRawText(editors.js.getValue(), "script");
+          content = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ghost PG Export</title>
+<script src="https://cdn.tailwindcss.com"><\/script><style>${css}</style></head>
+<body>${editors.html.getValue()}<script>${js}<\/script></body></html>`;
+          filename = "ghost-project.html";
+        }
+        const blob = new Blob([content], { type: pythonOnly ? "text/x-python;charset=utf-8" : "text/html;charset=utf-8" });
+        const link = document.createElement("a");
+        const objectUrl = URL.createObjectURL(blob);
+        link.href = objectUrl;
+        link.download = filename;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+        showToast(`Exported ${filename}`);
+      }
+
+      function importFile(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const extension = file.name.toLowerCase().split(".").pop();
+        const target = extension === "py" ? "python" : extension === "css" ? "css" : extension === "js" ? "js" : "html";
+        const reader = new FileReader();
+        reader.onload = () => {
+          editors[target].setValue(String(reader.result ?? ""));
+          switchView(target);
+          showToast(`Imported ${file.name}`);
+        };
+        reader.onerror = () => showToast(`Could not read ${file.name}`);
+        reader.readAsText(file);
+        event.target.value = "";
+      }
+
+      function toggleTheme() {
+        const dark = document.documentElement.classList.toggle("dark");
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        localStorage.setItem(STORAGE_PREFIX + "theme", dark ? "dark" : "light");
+        byId("theme-color").content = dark ? "#141218" : "#fef7ff";
+        const theme = dark ? "material-darker" : "eclipse";
+        Object.values(editors).forEach(editor => editor.setOption("theme", theme));
+      }
+
+      function wireEvents() {
+        document.querySelectorAll(".nav-item").forEach(button => button.addEventListener("click", () => switchView(button.dataset.view)));
+        document.querySelectorAll(".clear-editor").forEach(button => button.addEventListener("click", () => {
+          editors[button.dataset.clear].setValue("");
+          editors[button.dataset.clear].focus();
+          showToast(`Cleared ${button.dataset.clear.toUpperCase()}`);
+        }));
+        byId("tab-web").addEventListener("click", () => switchOutput("web"));
+        byId("tab-js").addEventListener("click", () => switchOutput("js"));
+        byId("tab-python").addEventListener("click", () => switchOutput("python"));
+        byId("clear-console").addEventListener("click", () => {
+          if (outputMode === "js") clearLog(jsLog, "Ghost PG · JavaScript Console", "Console cleared.");
+          else clearLog(pythonLog, "Ghost PG · Python Terminal", "Console cleared.", "#c4b5fd");
+        });
+        byId("run").addEventListener("click", () => {
+          if (activeView === "python" || (activeView === "output" && outputMode === "python")) runPython();
+          else {
+            switchView("output");
+            if (outputMode === "python") switchOutput("web");
+            runWebPreview();
+          }
+        });
+        byId("auto-run").addEventListener("click", event => {
+          autoRun = !autoRun;
+          event.currentTarget.setAttribute("aria-pressed", String(autoRun));
+          showToast(autoRun ? "Live preview enabled" : "Live preview disabled");
+        });
+        byId("reset").addEventListener("click", resetWorkspace);
+        byId("share").addEventListener("click", shareProject);
+        byId("export").addEventListener("click", exportProject);
+        byId("theme").addEventListener("click", toggleTheme);
+        byId("import-button").addEventListener("click", () => byId("import-file").click());
+        byId("import-file").addEventListener("change", importFile);
+        byId("package-form").addEventListener("submit", installPackage);
+        window.addEventListener("message", event => {
+          if (event.source !== preview.contentWindow || event.data?.source !== "ghost-pg-console") return;
+          const level = ["log", "info", "warn", "error"].includes(event.data.level) ? event.data.level : "log";
+          appendLog(jsLog, `[${level.toUpperCase()}] ${String(event.data.text)}\n`, level);
+        });
+        window.addEventListener("keydown", event => {
+          if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+            event.preventDefault();
+            byId("run").click();
+          }
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        if (localStorage.getItem(STORAGE_PREFIX + "theme") === "light") {
+          document.documentElement.classList.remove("dark");
+          document.documentElement.style.colorScheme = "light";
+          byId("theme-color").content = "#fef7ff";
+        }
+        initEditors();
+        wireEvents();
+        loadShareLink();
+        runWebPreview();
+        initPython();
+      });
+    })();
+  </script>
+</body>
+</html>
